@@ -1,0 +1,6 @@
+/* Add any custom styles if needed, or reuse styles from review.component.css */
+:host {
+    display: block;
+    min-height: 100vh;
+    background-color: #f9fafb;
+  }

@@ -1,0 +1,200 @@
+<link href="https://fonts.googleapis.com/css2?family=Pokemon+Solid&display=swap" rel="stylesheet">
+<div class="bg-gradient-to-b from-red-600 to-white min-h-screen relative overflow-hidden">
+  <!-- Poké Ball Background Pattern -->
+  <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/pokeball.png')] bg-repeat"></div>
+
+  <div class="relative isolate px-6 pt-14 lg:px-8 z-10">
+    <div class="mx-auto max-w-2xl py-16 sm:py-24 lg:py-12 text-center">
+      <h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-white drop-shadow-lg" style="font-family: 'Pokemon Solid', sans-serif;">
+        Manage Owners
+      </h1>
+      <p class="mt-6 text-lg sm:text-xl font-medium text-gray-200">
+        View, add, edit, or delete owners for Pokémon gyms!
+      </p>
+    </div>
+  </div>
+
+  <div class="px-6 lg:px-10">
+    <!-- Success/Error Messages -->
+    <!-- <div *ngIf="successMessage" class="mb-6 p-4 bg-green-100 text-green-800 rounded-lg shadow-md flex justify-between items-center">
+      {{ successMessage }}
+      <button (click)="clearMessages()" class="text-sm text-green-800 hover:underline">Close</button>
+    </div>
+    <div *ngIf="errorMessage" class="mb-6 p-4 bg-red-100 text-red-800 rounded-lg shadow-md flex justify-between items-center">
+      {{ errorMessage }}
+      <button (click)="clearMessages()" class="text-sm text-red-800 hover:underline">Close</button>
+    </div> -->
+
+    <!-- Create Owner Button -->
+    <button
+      (click)="selectedOwner = null; openModal()"
+      type="button"
+      class="relative bg-red-600 text-white font-medium rounded-full px-6 py-3 mb-6 hover:bg-red-700 focus:ring-4 focus:ring-red-300 transition-all duration-300 shadow-lg group"
+    >
+      <span class="absolute inset-0 rounded-full bg-white opacity-20 group-hover:opacity-30 transition-opacity"></span>
+      + Add Owner
+    </button>
+
+    <!-- Owner List Table -->
+    <div class="relative overflow-x-auto shadow-xl sm:rounded-lg bg-white dark:bg-gray-800" *ngIf="owners && owners.length > 0">
+      <table class="w-full text-sm text-left text-gray-700 dark:text-gray-300">
+        <thead class="text-xs uppercase bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-200">
+          <tr>
+            <th scope="col" class="px-6 py-4">ID</th>
+            <th scope="col" class="px-6 py-4">First Name</th>
+            <th scope="col" class="px-6 py-4">Last Name</th>
+            <th scope="col" class="px-6 py-4">Gym</th>
+            <th scope="col" class="px-6 py-4">Country</th>
+            <th scope="col" class="px-6 py-4"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            *ngFor="let owner of owners"
+            class="border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
+            [ngClass]="{
+              'bg-red-50 dark:bg-red-900': owner.id % 2 === 0,
+              'bg-white dark:bg-gray-800': owner.id % 2 !== 0
+            }"
+          >
+            <th scope="row" class="px-6 py-4 font-medium text-gray-900 dark:text-white whitespace-nowrap">
+              {{ owner.id || 'N/A' }}
+            </th>
+            <td class="px-6 py-4">
+              {{ owner.firstName || 'N/A' }}
+            </td>
+            <td class="px-6 py-4">
+              {{ owner.lastName || 'N/A' }}
+            </td>
+            <td class="px-6 py-4">
+              {{ owner.gym || 'N/A' }}
+            </td>
+            <td class="px-6 py-4">
+              {{ owner.country?.name || 'N/A' }}
+            </td>
+            <td class="px-6 py-4 text-right space-x-4">
+              <a
+                href="javascript:void(0)"
+                (click)="selectOwner(owner.id)"
+                class="font-medium text-blue-600 dark:text-blue-400 hover:underline"
+              >Edit</a>
+              <a
+                href="javascript:void(0)"
+                (click)="deleteOwner(owner.id)"
+                class="font-medium text-red-600 dark:text-red-400 hover:underline"
+              >Delete</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div *ngIf="!owners || owners.length === 0" class="text-center text-gray-600 dark:text-gray-300 mt-6">
+      No owners available. Try adding a new one!
+    </div>
+
+    <!-- Create/Edit Owner Modal -->
+    <div *ngIf="isModalOpen" class="fixed inset-0 bg-gray-900 bg-opacity-70 flex items-center justify-center z-50 transition-opacity duration-300">
+      <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-2xl w-full max-w-md transform transition-all duration-300 scale-100 hover:scale-105 relative border-4 border-red-600">
+        <!-- Poké Ball Modal Accent -->
+        <div class="absolute -top-4 -right-4 w-8 h-8 bg-red-600 rounded-full border-2 border-white flex items-center justify-center">
+          <div class="w-4 h-4 bg-white rounded-full"></div>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6" style="font-family: 'Pokemon Solid', sans-serif;">
+          {{ selectedOwner ? 'Edit Owner' : 'Create Owner' }}
+        </h2>
+        <form #ownerForm="ngForm" (ngSubmit)="selectedOwner ? updateOwner() : createOwner()" class="space-y-6">
+          <div>
+            <label for="firstName" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">First Name</label>
+            <input
+              id="firstName"
+              name="firstName"
+              [(ngModel)]="selectedOwner ? editingFirstName : newOwner.firstName"
+              type="text"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-red-500 focus:border-red-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+              placeholder="Enter first name"
+              required
+              #firstName="ngModel"
+            />
+            <div *ngIf="firstName.invalid && (firstName.dirty || firstName.touched)" class="text-red-600 text-sm mt-1">
+              First name is required
+            </div>
+          </div>
+          <div>
+            <label for="lastName" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Last Name</label>
+            <input
+              id="lastName"
+              name="lastName"
+              [(ngModel)]="selectedOwner ? editingLastName : newOwner.lastName"
+              type="text"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-red-500 focus:border-red-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+              placeholder="Enter last name"
+              required
+              #lastName="ngModel"
+              (ngModelChange)="errorMessage = ''"
+            />
+            <div *ngIf="lastName.invalid && (lastName.dirty || lastName.touched)" class="text-red-600 text-sm mt-1">
+              Last name is required
+            </div>
+            <div
+              *ngIf="lastName.valid && !isLastNameValid(selectedOwner ? selectedOwner.lastName : newOwner.lastName, selectedOwner?.id)"
+              class="text-red-600 text-sm mt-1"
+            >
+              An owner with this last name already exists
+            </div>
+          </div>
+          <div>
+            <label for="gym" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Gym</label>
+            <input
+              id="gym"
+              name="gym"
+              [(ngModel)]="selectedOwner ? editingGym : newOwner.gym"
+              type="text"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-red-500 focus:border-red-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+              placeholder="Enter gym name"
+              required
+              #gym="ngModel"
+            />
+            <div *ngIf="gym.invalid && (gym.dirty || gym.touched)" class="text-red-600 text-sm mt-1">
+              Gym name is required
+            </div>
+          </div>
+          <div>
+            <label for="countryId" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Country</label>
+            <select
+              id="countryId"
+              name="countryId"
+              [(ngModel)]="selectedOwner ? editingCountryId : newOwner.countryId"
+
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-red-500 focus:border-red-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+              required
+              #countryId="ngModel"
+            >
+              <option value="" disabled>Select a country</option>
+              <option *ngFor="let country of countries" [value]="country.id">{{ country.name }}</option>
+            </select>
+            <div *ngIf="countryId.invalid && (countryId.dirty || countryId.touched)" class="text-red-600 text-sm mt-1">
+              Country is required
+            </div>
+          </div>
+          <div class="flex justify-end space-x-4">
+            <button
+              type="button"
+              (click)="closeModal()"
+              class="text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 font-medium"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              [disabled]="ownerForm.invalid || isLoading || !isLastNameValid(selectedOwner ? editingLastName : newOwner.lastName, selectedOwner?.id)"
+              class="relative bg-red-600 text-white font-medium rounded-full px-6 py-2.5 hover:bg-red-700 focus:ring-4 focus:ring-red-300 disabled:opacity-50 transition-all duration-300"
+            >
+              <span class="absolute inset-0 rounded-full bg-white opacity-20 group-hover:opacity-30 transition-opacity"></span>
+              {{ isLoading ? 'Saving...' : (selectedOwner ? 'Update' : 'Create') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

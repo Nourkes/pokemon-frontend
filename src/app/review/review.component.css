@@ -1,0 +1,8 @@
+/* Tailwind CSS is assumed to be included via Flowbite */
+.review-card {
+    transition: background-color 0.2s ease;
+  }
+  
+  .review-card:hover {
+    background-color: #f9fafb; /* Light gray hover effect */
+  }

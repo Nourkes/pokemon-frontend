@@ -1,0 +1,210 @@
+<link href="https://fonts.googleapis.com/css2?family=Pokemon+Solid&display=swap" rel="stylesheet">
+<div class="bg-gradient-to-b from-red-600 to-white min-h-screen relative overflow-hidden">
+  <!-- Poké Ball Background Pattern -->
+  <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/pokeball.png')] bg-repeat"></div>
+
+  <div class="relative isolate px-6 pt-14 lg:px-8 z-10">
+    <div class="mx-auto max-w-2xl py-16 sm:py-24 lg:py-12 text-center">
+      <h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-white drop-shadow-lg" style="font-family: 'Pokemon Solid', sans-serif;">
+        Manage Pokémon Reviews
+      </h1>
+      <p class="mt-6 text-lg sm:text-xl font-medium text-gray-200">
+        View, add, edit, or delete reviews for your favorite Pokémon!
+      </p>
+    </div>
+  </div>
+
+  <div class="px-6 lg:px-10">
+    <!-- Success/Error Messages -->
+    <div *ngIf="successMessage" class="mb-6 p-4 bg-green-100 text-green-800 rounded-lg shadow-md flex justify-between items-center">
+      {{ successMessage }}
+      <button (click)="clearMessages()" class="text-sm text-green-800 hover:underline">Close</button>
+    </div>
+    <div *ngIf="errorMessage" class="mb-6 p-4 bg-red-100 text-red-800 rounded-lg shadow-md flex justify-between items-center">
+      {{ errorMessage }}
+      <button (click)="clearMessages()" class="text-sm text-red-800 hover:underline">Close</button>
+    </div>
+
+    <!-- Create Review Button -->
+    <button
+      (click)="selectedReview = null; openModal()"
+      type="button"
+      class="relative bg-red-600 text-white font-medium rounded-full px-6 py-3 mb-6 hover:bg-red-700 focus:ring-4 focus:ring-red-300 transition-all duration-300 shadow-lg group"
+    >
+      <span class="absolute inset-0 rounded-full bg-white opacity-20 group-hover:opacity-30 transition-opacity"></span>
+      + Add Review
+    </button>
+
+    <!-- Review List Table -->
+    <div class="relative overflow-x-auto shadow-xl sm:rounded-lg bg-white dark:bg-gray-800" *ngIf="reviews && reviews.length > 0">
+      <table class="w-full text-sm text-left text-gray-700 dark:text-gray-300">
+        <thead class="text-xs uppercase bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-200">
+          <tr>
+            <th scope="col" class="px-6 py-4">Title</th>
+            <th scope="col" class="px-6 py-4">Text</th>
+            <th scope="col" class="px-6 py-4">Rating</th>
+            <th scope="col" class="px-6 py-4">Pokémon</th>
+            <th scope="col" class="px-6 py-4">Reviewer</th>
+            <th scope="col" class="px-6 py-4"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            *ngFor="let review of reviews"
+            class="border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
+            [ngClass]="{
+              'bg-yellow-50 dark:bg-yellow-900': review.rating >= 8,
+              'bg-gray-50 dark:bg-gray-700': review.rating < 8
+            }"
+          >
+            <th scope="row" class="px-6 py-4 font-medium text-gray-900 dark:text-white whitespace-nowrap">
+              {{ review.title || 'N/A' }}
+            </th>
+            <td class="px-6 py-4">
+              {{ review.text || 'N/A' }}
+            </td>
+            <td class="px-6 py-4">
+              {{ review.rating || 'N/A' }}
+            </td>
+            <td class="px-6 py-4">
+              {{ getPokemonName(review) }}
+            </td>
+            <td class="px-6 py-4">
+              {{ getReviewerName(review) }}
+            </td>
+            <td class="px-6 py-4 text-right space-x-4">
+              <a
+                href="javascript:void(0)"
+                (click)="selectReview(review.id)"
+                class="font-medium text-blue-600 dark:text-blue-400 hover:underline"
+              >Edit</a>
+              <a
+                href="javascript:void(0)"
+                (click)="deleteReview(review.id)"
+                class="font-medium text-red-600 dark:text-red-400 hover:underline"
+              >Delete</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div *ngIf="!reviews || reviews.length === 0" class="text-center text-gray-600 dark:text-gray-300 mt-6">
+      No reviews available. Try adding a new one!
+    </div>
+
+    <!-- Create/Edit Review Modal -->
+    <div *ngIf="isModalOpen" class="fixed inset-0 bg-gray-900 bg-opacity-70 flex items-center justify-center z-50 transition-opacity duration-300">
+      <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-2xl w-full max-w-md transform transition-all duration-300 scale-100 hover:scale-105 relative border-4 border-red-600">
+        <!-- Poké Ball Modal Accent -->
+        <div class="absolute -top-4 -right-4 w-8 h-8 bg-red-600 rounded-full border-2 border-white flex items-center justify-center">
+          <div class="w-4 h-4 bg-white rounded-full"></div>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6" style="font-family: 'Pokemon Solid', sans-serif;">
+          {{ selectedReview ? 'Edit Review' : 'Create Review' }}
+        </h2>
+        <form #reviewForm="ngForm" (ngSubmit)="selectedReview ? updateReview() : createReview()" class="space-y-6">
+          <div>
+            <label for="title" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Title</label>
+            <input
+              id="title"
+              name="title"
+              [(ngModel)]="editingTitle"
+              type="text"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-red-500 focus:border-red-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+              placeholder="Enter review title"
+              required
+              #title="ngModel"
+            />
+            <div *ngIf="title.invalid && (title.dirty || title.touched)" class="text-red-600 text-sm mt-1">
+              Title is required
+            </div>
+          </div>
+          <div>
+            <label for="text" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Text</label>
+            <textarea
+              id="text"
+              name="text"
+              [(ngModel)]="editingText"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-red-500 focus:border-red-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+              placeholder="Enter review text"
+              required
+              #text="ngModel"
+            ></textarea>
+            <div *ngIf="text.invalid && (text.dirty || text.touched)" class="text-red-600 text-sm mt-1">
+              Text is required
+            </div>
+          </div>
+          <div>
+            <label for="rating" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Rating (1-10)</label>
+            <input
+              id="rating"
+              name="rating"
+              [(ngModel)]="editingRating"
+              type="number"
+              min="1"
+              max="10"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-red-500 focus:border-red-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+              placeholder="Enter rating"
+              required
+              #rating="ngModel"
+            />
+            <div *ngIf="rating.invalid && (rating.dirty || rating.touched)" class="text-red-600 text-sm mt-1">
+              Rating is required and must be between 1 and 10
+            </div>
+          </div>
+          <div>
+            <label for="pokemon" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Pokémon</label>
+            <select
+              id="pokemon"
+              name="pokemon"
+              [(ngModel)]="editingPokemonId"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-red-500 focus:border-red-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+              required
+              #pokemon="ngModel"
+            >
+              <option value="" disabled selected>Select a Pokémon</option>
+              <option *ngFor="let pokemon of pokemons" [value]="pokemon.id">{{ pokemon.name || 'N/A' }}</option>
+            </select>
+            <div *ngIf="pokemon.invalid && (pokemon.dirty || pokemon.touched)" class="text-red-600 text-sm mt-1">
+              Pokémon is required
+            </div>
+          </div>
+          <div>
+            <label for="reviewer" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Reviewer</label>
+            <select
+              id="reviewer"
+              name="reviewer"
+              [(ngModel)]="editingReviewerId"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-red-500 focus:border-red-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+              required
+              #reviewer="ngModel"
+            >
+              <option value="" disabled selected>Select a reviewer</option>
+              <option *ngFor="let reviewer of reviewers" [value]="reviewer.id">{{ reviewer.firstName }} {{ reviewer.lastName }}</option>
+            </select>
+            <div *ngIf="reviewer.invalid && (reviewer.dirty || reviewer.touched)" class="text-red-600 text-sm mt-1">
+              Reviewer is required
+            </div>
+          </div>
+          <div class="flex justify-end space-x-4">
+            <button
+              type="button"
+              (click)="closeModal()"
+              class="text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 font-medium"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              [disabled]="reviewForm.invalid || isLoading"
+              class="relative bg-red-600 text-white font-medium rounded-full px-6 py-2.5 hover:bg-red-700 focus:ring-4 focus:ring-red-300 disabled:opacity-50 transition-all duration-300"
+            >
+              <span class="absolute inset-0 rounded-full bg-white opacity-20 group-hover:opacity-30 transition-opacity"></span>
+              {{ isLoading ? 'Saving...' : (selectedReview ? 'Update' : 'Create') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,18 @@
+/* owner.component.css */
+.table-container {
+    margin-top: 1rem;
+  }
+  
+  .modal-content {
+    max-width: 500px;
+    width: 100%;
+  }
+  
+  input, select {
+    transition: border-color 0.3s ease;
+  }
+  
+  input:focus, select:focus {
+    outline: none;
+    border-color: #3b82f6;
+  }

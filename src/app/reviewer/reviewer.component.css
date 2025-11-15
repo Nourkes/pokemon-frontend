@@ -1,0 +1,18 @@
+/* reviewer.component.css */
+table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  th, td {
+    padding: 12px;
+    text-align: left;
+  }
+  
+  thead {
+    background-color: #f9fafb;
+  }
+  
+  tbody tr:hover {
+    background-color: #f3f4f6;
+  }

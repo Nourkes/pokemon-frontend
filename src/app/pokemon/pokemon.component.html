@@ -1,0 +1,196 @@
+<link href="https://fonts.googleapis.com/css2?family=Pokemon+Solid&display=swap" rel="stylesheet">
+<div class="bg-gradient-to-b from-red-600 to-white min-h-screen relative overflow-hidden">
+  <!-- Poké Ball Background Pattern -->
+  <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/pokeball.png')] bg-repeat"></div>
+
+  <div class="relative isolate px-6 pt-14 lg:px-8 z-10">
+    <div class="mx-auto max-w-2xl py-16 sm:py-24 lg:py-12 text-center">
+      <h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-white drop-shadow-lg" style="font-family: 'Pokemon Solid', sans-serif;">
+        Explore the Pokémon World
+      </h1>
+      <p class="mt-6 text-lg sm:text-xl font-medium text-gray-200">
+        Unleash your inner trainer, team up with friends, and conquer epic battles to become a Pokémon Legend!
+      </p>
+    </div>
+  </div>
+
+  <div class="px-6 lg:px-10">
+    <!-- Success/Error Messages -->
+    <div *ngIf="successMessage" class="mb-6 p-4 bg-green-100 text-green-800 rounded-lg shadow-md flex justify-between items-center">
+      {{ successMessage }}
+      <button (click)="clearMessages()" class="text-sm text-green-800 hover:underline">Close</button>
+    </div>
+    <div *ngIf="errorMessage" class="mb-6 p-4 bg-red-100 text-red-800 rounded-lg shadow-md flex justify-between items-center">
+      {{ errorMessage }}
+      <button (click)="clearMessages()" class="text-sm text-red-800 hover:underline">Close</button>
+    </div>
+
+    <!-- Create Pokémon Button -->
+    <button
+      (click)="selectedPokemon = null; openModal()"
+      type="button"
+      class="relative bg-red-600 text-white font-medium rounded-full px-6 py-3 mb-6 hover:bg-red-700 focus:ring-4 focus:ring-red-300 transition-all duration-300 shadow-lg group"
+    >
+      <span class="absolute inset-0 rounded-full bg-white opacity-20 group-hover:opacity-30 transition-opacity"></span>
+      + Add Pokémon
+    </button>
+
+    <!-- Pokémon List Table -->
+    <div class="relative overflow-x-auto shadow-xl sm:rounded-lg bg-white dark:bg-gray-800" *ngIf="pokemons && pokemons.length > 0">
+      <table class="w-full text-sm text-left text-gray-700 dark:text-gray-300">
+        <thead class="text-xs uppercase bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-200">
+          <tr>
+            <th scope="col" class="px-6 py-4">Pokémon Name</th>
+            <th scope="col" class="px-6 py-4">Birth Date</th>
+            <th scope="col" class="px-6 py-4">Category</th>
+            <th scope="col" class="px-6 py-4">Owner</th>
+            <th scope="col" class="px-6 py-4"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            *ngFor="let pokemon of pokemons"
+            class="border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
+            [ngClass]="{
+              'bg-red-50 dark:bg-red-900': getCategoryClass(pokemon) === 'fire-card',
+              'bg-blue-50 dark:bg-blue-900': getCategoryClass(pokemon) === 'water-card',
+              'bg-green-50 dark:bg-green-900': getCategoryClass(pokemon) === 'grass-card',
+              'bg-yellow-50 dark:bg-yellow-900': getCategoryClass(pokemon) === 'electric-card',
+              'bg-gray-50 dark:bg-gray-700': getCategoryClass(pokemon) === 'default-card'
+            }"
+          >
+            <th scope="row" class="px-6 py-4 font-medium text-gray-900 dark:text-white whitespace-nowrap">
+              {{ pokemon.name || 'N/A' }}
+            </th>
+            <td class="px-6 py-4">
+              {{ pokemon.birthDate ? (pokemon.birthDate | date:'shortDate') : 'N/A' }}
+            </td>
+            <td class="px-6 py-4">
+              <div class="flex items-center space-x-2">
+                <img [src]="getCategoryImage(pokemon)" alt="Category Icon" class="w-6 h-6 rounded-full">
+                <span>{{ getCategoryNames(pokemon) || 'N/A' }}</span>
+              </div>
+            </td>
+            <td class="px-6 py-4">
+              {{ getOwnerNames(pokemon) || 'N/A' }}
+            </td>
+            <td class="px-6 py-4 text-right space-x-4">
+              <a
+                href="javascript:void(0)"
+                (click)="selectPokemon(pokemon.id); openModal()"
+                class="font-medium text-blue-600 dark:text-blue-400 hover:underline"
+              >Edit</a>
+              <a
+                href="javascript:void(0)"
+                (click)="deletePokemon(pokemon.id)"
+                class="font-medium text-red-600 dark:text-red-400 hover:underline"
+              >Delete</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div *ngIf="!pokemons || pokemons.length === 0" class="text-center text-gray-600 dark:text-gray-300 mt-6">
+      No Pokémon available. Try adding a new one!
+    </div>
+
+    <!-- Create/Edit Pokémon Modal -->
+    <div *ngIf="isModalOpen" class="fixed inset-0 bg-gray-900 bg-opacity-70 flex items-center justify-center z-50 transition-opacity duration-300">
+      <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-2xl w-full max-w-md transform transition-all duration-300 scale-100 hover:scale-105 relative border-4 border-red-600">
+        <!-- Poké Ball Modal Accent -->
+        <div class="absolute -top-4 -right-4 w-8 h-8 bg-red-600 rounded-full border-2 border-white flex items-center justify-center">
+          <div class="w-4 h-4 bg-white rounded-full"></div>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6" style="font-family: 'Pokemon Solid', sans-serif;">
+          {{ selectedPokemon ? 'Edit Pokémon' : 'Create Pokémon' }}
+        </h2>
+        <form #pokemonForm="ngForm" (ngSubmit)="selectedPokemon ? updatePokemon() : createPokemon()" class="space-y-6">
+          <div>
+            <label for="name" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Name</label>
+            <input
+              id="name"
+              name="name"
+              [(ngModel)]="editingName"
+              type="text"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-red-500 focus:border-red-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+              placeholder="Enter Pokémon name"
+              required
+              #name="ngModel"
+            />
+            <div *ngIf="name.invalid && (name.dirty || name.touched)" class="text-red-600 text-sm mt-1">
+              Pokémon name is required
+            </div>
+          </div>
+          <div>
+            <label for="birthDate" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Birth Date</label>
+            <input
+              id="birthDate"
+              name="birthDate"
+              [(ngModel)]="editingBirthDate"
+              type="date"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-red-500 focus:border-red-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+              required
+              #birthDate="ngModel"
+            />
+            <div *ngIf="birthDate.invalid && (birthDate.dirty || birthDate.touched)" class="text-red-600 text-sm mt-1">
+              Birth date is required
+            </div>
+          </div>
+          <div>
+            <label for="category" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Category</label>
+            <select
+              id="category"
+              name="category"
+              [(ngModel)]="editingCategoryId"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-red-500 focus:border-red-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+              required
+              #category="ngModel"
+            >
+            <option value="" disabled>Select a category</option>
+
+              <option *ngFor="let category of categories" [value]="category.id">{{ category.name || 'N/A' }}</option>
+            </select>
+            <div *ngIf="category.invalid && (category.dirty || category.touched)" class="text-red-600 text-sm mt-1">
+              Category is required
+            </div>
+          </div>
+          <div>
+            <label for="owner" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Owner</label>
+            <select
+              id="owner"
+              name="owner"
+              [(ngModel)]="editingOwnerId"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-red-500 focus:border-red-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+              required
+              #owner="ngModel"
+            >
+            <option value="" disabled>Select an owner</option>
+
+              <option *ngFor="let owner of owners" [value]="owner.id">{{ owner.firstName }} {{ owner.lastName }}</option>
+            </select>
+            <div *ngIf="owner.invalid && (owner.dirty || owner.touched)" class="text-red-600 text-sm mt-1">
+              Owner is required
+            </div>
+          </div>
+          <div class="flex justify-end space-x-4">
+            <button
+              type="button"
+              (click)="closeModal()"
+              class="text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 font-medium"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              [disabled]="pokemonForm.invalid || isLoading"
+              class="relative bg-red-600 text-white font-medium rounded-full px-6 py-2.5 hover:bg-red-700 focus:ring-4 focus:ring-red-300 disabled:opacity-50 transition-all duration-300"
+            >
+              <span class="absolute inset-0 rounded-full bg-white opacity-20 group-hover:opacity-30 transition-opacity"></span>
+              {{ isLoading ? 'Saving...' : (selectedPokemon ? 'Update' : 'Create') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

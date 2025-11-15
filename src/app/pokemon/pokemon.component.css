@@ -1,0 +1,21 @@
+.fire-card {
+  background-color: #fee2e2; /* Light red for Fire */
+}
+.water-card {
+  background-color: #dbeafe; /* Light blue for Water */
+}
+.grass-card {
+  background-color: #d1fae5; /* Light green for Grass */
+}
+.electric-card {
+  background-color: #fef9c3; /* Light yellow for Electric */
+}
+.ice-card {
+  background-color: #5eb9f7; /* Light icy blue for Ice */
+}
+.psychic-card {
+  background-color: #f3e8ff; /* Light purple for Psychic */
+}
+.default-card {
+  background-color: #f3f4f6; /* Light gray for default */
+}
